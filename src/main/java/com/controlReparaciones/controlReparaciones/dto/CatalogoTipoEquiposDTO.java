@@ -8,16 +8,16 @@ package com.controlReparaciones.controlReparaciones.dto;
  *
  * @author gramirez25
  */
-public class Cat_Tipo_EquiposDTO {
+public class CatalogoTipoEquiposDTO {
     
     private Integer idTipoEquipo;
     private String tipoEquipoDescripcion;
     private Integer estatus;
 
-    public Cat_Tipo_EquiposDTO() {
+    public CatalogoTipoEquiposDTO() {
     }
 
-    public Cat_Tipo_EquiposDTO(Integer idTipoEquipo, String tipoEquipoDescripcion, Integer estatus) {
+    public CatalogoTipoEquiposDTO(Integer idTipoEquipo, String tipoEquipoDescripcion, Integer estatus) {
         this.idTipoEquipo = idTipoEquipo;
         this.tipoEquipoDescripcion = tipoEquipoDescripcion;
         this.estatus = estatus;
