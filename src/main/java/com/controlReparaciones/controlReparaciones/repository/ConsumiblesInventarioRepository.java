@@ -40,4 +40,21 @@ public interface ConsumiblesInventarioRepository extends JpaRepository<Consumibl
             @Param("descripcionMovimiento") String descripcionMovimiento,
             @Param("usuarioId") Integer usuarioId);
     
+    @Query(value = """
+        SELECT
+            ci.id_consumible_inventario,
+            cc.id_consumible,
+            cc.consumible_codigo,
+            cc.consumible_descripcion,
+            cc.consumible_unidad,
+            ci.stock,
+            ci.fecha_registro,
+            ci.fecha_ultimo_movimiento
+        FROM consumibles_inventario ci
+        INNER JOIN catalogo_consumibles cc
+            ON cc.id_consumible = ci.consumible_id
+        ORDER BY cc.consumible_descripcion
+        """, nativeQuery = true)
+    List<Object[]> obtenerInventario();
+    
 }
