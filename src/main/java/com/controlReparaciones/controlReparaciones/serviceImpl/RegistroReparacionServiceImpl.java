@@ -1,30 +1,43 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.controlReparaciones.controlReparaciones.serviceImpl;
 
+import com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO;
+import com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleEditarDTO;
 import com.controlReparaciones.controlReparaciones.dto.RegistroReparacionDTO;
 import com.controlReparaciones.controlReparaciones.dto.RegistroReparacionEditarDTO;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Areas;
-import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Equipos;
-import com.controlReparaciones.controlReparaciones.entity.Registro_Reparacion;
+import com.controlReparaciones.controlReparaciones.entity.Cat_Consumibles;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Marcas;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Modelos;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Refacciones;
+import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Consumibles;
+import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Equipos;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Refaccion;
+import com.controlReparaciones.controlReparaciones.entity.Consumibles_Inventario;
+import com.controlReparaciones.controlReparaciones.entity.Consumibles_Inventario_Historial;
+import com.controlReparaciones.controlReparaciones.entity.Registro_Consumible;
+import com.controlReparaciones.controlReparaciones.entity.Registro_Reparacion;
+import com.controlReparaciones.controlReparaciones.entity.Usuario;
 import com.controlReparaciones.controlReparaciones.repository.Cat_AreasRepository;
+import com.controlReparaciones.controlReparaciones.repository.Cat_ConsumiblesRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_MarcasRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_ModelosRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_RefaccionesRepository;
+import com.controlReparaciones.controlReparaciones.repository.Cat_Tipo_ConsumiblesRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_Tipo_EquiposRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_Tipo_RefaccionRepository;
+import com.controlReparaciones.controlReparaciones.repository.ConsumiblesInventarioHistorialRepository;
+import com.controlReparaciones.controlReparaciones.repository.ConsumiblesInventarioRepository;
+import com.controlReparaciones.controlReparaciones.repository.Registro_ConsumibleRepository;
 import com.controlReparaciones.controlReparaciones.repository.Registro_ReparacionRepository;
+import com.controlReparaciones.controlReparaciones.repository.UsuarioRepository;
 import com.controlReparaciones.controlReparaciones.service.RegistroReparacionService;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,153 +45,333 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * @author gramirez25
  */
-
 @Service
-public class RegistroReparacionServiceImpl implements RegistroReparacionService{
-    
-    // Se inyecta el repositorio con Autrowired
+public class RegistroReparacionServiceImpl implements RegistroReparacionService {
+
     @Autowired
     private Registro_ReparacionRepository registro_ReparacionRepository;
-    
+
     @Autowired
     private Cat_Tipo_EquiposRepository cat_Tipo_EquiposRepository;
-    
+
     @Autowired
-    private Cat_MarcasRepository  cat_MarcasRepository;
-    
+    private Cat_MarcasRepository cat_MarcasRepository;
+
     @Autowired
     private Cat_ModelosRepository cat_ModelosRepository;
-    
+
     @Autowired
     private Cat_RefaccionesRepository cat_RefaccionesRepository;
-    
+
     @Autowired
     private Cat_Tipo_RefaccionRepository cat_Tipo_RefaccionRepository;
-    
-     @Autowired
-     private Cat_AreasRepository cat_AreasRepository;
-    
-    // Busca todos los registros de reparación utilizando la entidad
+
+    @Autowired
+    private Cat_AreasRepository cat_AreasRepository;
+
+    @Autowired
+    private Registro_ConsumibleRepository registro_ConsumibleRepository;
+
+    @Autowired
+    private Cat_Tipo_ConsumiblesRepository cat_Tipo_ConsumiblesRepository;
+
+    @Autowired
+    private Cat_ConsumiblesRepository cat_ConsumiblesRepository;
+
+    @Autowired
+    private ConsumiblesInventarioRepository consumiblesInventarioRepository;
+
+    @Autowired
+    private ConsumiblesInventarioHistorialRepository consumiblesInventarioHistorialRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
     @Override
     public List<Registro_Reparacion> findAllRegistroReparacion() {
         return registro_ReparacionRepository.findAll();
     }
-    
-    // Busca todos los registros de reparación utilizando el DTO
+
     @Override
     public List<RegistroReparacionDTO> findAllRegistroReparacionDTO() {
         return registro_ReparacionRepository.findAllReparacionesDTO();
     }
-    
-    // Busca un registro de reparación por ID utilizando el DTO
+
     @Override
-    public RegistroReparacionDTO findOneRegistroReparacion(Integer idRegistroReparacion){
+    public RegistroReparacionDTO findOneRegistroReparacion(Integer idRegistroReparacion) {
         return registro_ReparacionRepository.findOneRegistroReparacion(idRegistroReparacion);
     }
-    
-    // Guarda un nuevo registro de reparación utilizando la entidad
+
     @Override
     public Registro_Reparacion saveRegistroReparacion(Registro_Reparacion registroReparacion) {
         return registro_ReparacionRepository.save(registroReparacion);
     }
-    
-    // Modifica un registro de reparación ya existente mediante ID y utilizando la entidad
-    @Transactional // Se asegura que que se realice toda la transacción y si algo falla, se cancela todo
-    @Override
-    public Registro_Reparacion updateRegistroReparacion(Integer idRegistroReparacion, Registro_Reparacion registroReparacion) {
-        
-        // Buscamos si el registro existe en la BD
-        Optional<Registro_Reparacion> registroExistente = registro_ReparacionRepository.findById(idRegistroReparacion); // Objeto tipo Optional. Si el registro existe lo trae, si no esixte, regresa vacío
-        
-        if (registroExistente.isPresent()) {
-          
-            // Se estrae el registro original completo
-            Registro_Reparacion registroOriginal = registroExistente.get();
-            
-            // Se mantiene la fecha original y se colocal al registro nuevo
-            registroReparacion.setFechaRegistro(registroOriginal.getFechaRegistro());
-            registroReparacion.setIdReparacion(idRegistroReparacion);
-            
-            return registro_ReparacionRepository.save(registroReparacion);
-        } else {
-            // El controlador deberá ver este null y devolver un ResponseEntity con HttpStatus.NOT_FOUND (404).
-            return null;
-        }
-        
-    }
-    
-    // Modifica un registro de reparación mediante su ID y utilizando DTO
+
     @Transactional
     @Override
-    public void modificarRegistroReparacion(Integer idRegistroReparacion, RegistroReparacionEditarDTO dto){
-        // Obtener el registro existente
+    public Registro_Reparacion updateRegistroReparacion(Integer idRegistroReparacion, Registro_Reparacion registroReparacion) {
+        Optional<Registro_Reparacion> registroExistente = registro_ReparacionRepository.findById(idRegistroReparacion);
+
+        if (registroExistente.isPresent()) {
+            Registro_Reparacion registroOriginal = registroExistente.get();
+            registroReparacion.setFechaRegistro(registroOriginal.getFechaRegistro());
+            registroReparacion.setIdReparacion(idRegistroReparacion);
+            return registro_ReparacionRepository.save(registroReparacion);
+        } else {
+            return null;
+        }
+    }
+
+    @Transactional
+    @Override
+    public void modificarRegistroReparacion(Integer idRegistroReparacion, RegistroReparacionEditarDTO dto) {
         Registro_Reparacion registro = registro_ReparacionRepository.findById(idRegistroReparacion)
-                .orElseThrow(() -> new RuntimeException("No existe la reparación con ID: " + idRegistroReparacion  ));
-        // Obtener el tipo de equipo
+                .orElseThrow(() -> new RuntimeException("No existe la reparación con ID: " + idRegistroReparacion));
+
         Cat_Tipo_Equipos equipoEntidad = cat_Tipo_EquiposRepository.findById(dto.getIdTipoEquipo())
-                 .orElseThrow(() -> new RuntimeException("No existe el tipo equipo con ID: " + dto.getIdTipoEquipo() ));
-        // Obtener la marca
+                .orElseThrow(() -> new RuntimeException("No existe el tipo equipo con ID: " + dto.getIdTipoEquipo()));
+
         Cat_Marcas marcaEntidad = cat_MarcasRepository.findById(dto.getIdMarca())
-                 .orElseThrow(() -> new RuntimeException("No existe la marca con ID: " + dto.getIdMarca() ));
-        // Obtener el modelo
+                .orElseThrow(() -> new RuntimeException("No existe la marca con ID: " + dto.getIdMarca()));
+
         Cat_Modelos modeloEntidad = cat_ModelosRepository.findById(dto.getIdModelo())
-                 .orElseThrow(() -> new RuntimeException("No existe el modelo con ID: " + dto.getIdModelo() ));
-        // Obtener inventario
+                .orElseThrow(() -> new RuntimeException("No existe el modelo con ID: " + dto.getIdModelo()));
+
         String inventario = dto.getInventario();
-        // Obtener refacción
+
         Cat_Refacciones refaccionEntidad = cat_RefaccionesRepository.findById(dto.getIdRefaccion())
-                 .orElseThrow(() -> new RuntimeException("No existe la refacción con ID: " + dto.getIdRefaccion() ));
-        // Obtener tipo refaccion
-        Cat_Tipo_Refaccion tipoRefaccionEntidad =  cat_Tipo_RefaccionRepository.findById(dto.getIdTipoRefaccion())
-                 .orElseThrow(() -> new RuntimeException("No existe el tipo refacción con ID: " + dto.getIdTipoRefaccion()));
-        // Obtener inventario de refacción
+                .orElseThrow(() -> new RuntimeException("No existe la refacción con ID: " + dto.getIdRefaccion()));
+
+        Cat_Tipo_Refaccion tipoRefaccionEntidad = cat_Tipo_RefaccionRepository.findById(dto.getIdTipoRefaccion())
+                .orElseThrow(() -> new RuntimeException("No existe el tipo refacción con ID: " + dto.getIdTipoRefaccion()));
+
         String inventarioRefaccion = dto.getRefaccionInventario();
-        // Obtener descripción del reporte
         String descripcionReporte = dto.getDescripcionReporte();
-        // Obtener expediente
         String expediente = dto.getExpediente();
-        // Obtener área
+
         Cat_Areas areaEntidad = cat_AreasRepository.findById(dto.getIdArea())
-                 .orElseThrow(() -> new RuntimeException("No existe el área con ID: " + dto.getIdArea()));
-        // Obtener fecha
+                .orElseThrow(() -> new RuntimeException("No existe el área con ID: " + dto.getIdArea()));
+
         LocalDate fecha = dto.getFechaRegistro();
-        
-        // Actualizar valores con ID
+
         registro.setTipoEquipo(equipoEntidad);
         registro.setMarca(marcaEntidad);
         registro.setModelo(modeloEntidad);
         registro.setRefaccion(refaccionEntidad);
         registro.setTipoRefaccion(tipoRefaccionEntidad);
         registro.setArea(areaEntidad);
-        
-        // Actualizar valores String
+
         registro.setInventario(inventario);
         registro.setRefaccionInventario(inventarioRefaccion);
         registro.setDescripcionReporte(descripcionReporte);
         registro.setExpediente(expediente);
         registro.setFechaRegistro(fecha);
-        
-       registro_ReparacionRepository.save(registro);
-        
+
+        registro_ReparacionRepository.save(registro);
     }
-    
-    // Encuentra un registro de reparación para editar
+
     @Override
-    public RegistroReparacionEditarDTO findOneRegistroReparacionEditar(Integer idRegistroReparacion){
+    public RegistroReparacionEditarDTO findOneRegistroReparacionEditar(Integer idRegistroReparacion) {
         return registro_ReparacionRepository.findOneRegistroReparacionEditar(idRegistroReparacion);
-        
     }
-    
-    // Busca todos los registros de reparación dentro de un rango de fechas utilizando DTO
+
     @Override
-    public List<RegistroReparacionDTO> findAllReparacionesByDateDTO(LocalDate fechaInicio, LocalDate fechaFin){
+    public List<RegistroReparacionDTO> findAllReparacionesByDateDTO(LocalDate fechaInicio, LocalDate fechaFin) {
         return registro_ReparacionRepository.findAllReparacionesByDateDTO(fechaInicio, fechaFin);
     }
-    
-    // Elimina un registro de reparación mediante ID
+
     @Override
-    public void eliminarRegistroReparacion(Integer idReparacion){
+    public void eliminarRegistroReparacion(Integer idReparacion) {
         registro_ReparacionRepository.deleteById(idReparacion);
     }
-    
+
+    // --- MÉTODOS PARA REGISTRO DE CONSUMIBLES CON DESCUENTO DE INVENTARIO ---
+
+    private Integer obtenerIdUsuarioActual() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getName() != null) {
+            Usuario usuario = usuarioRepository.findByUsuarioSession(auth.getName());
+            if (usuario != null) {
+                return usuario.getId();
+            }
+        }
+        return 1;
+    }
+
+    private void registrarHistorialInventario(Consumibles_Inventario inventario, String tipoMovimiento, int cantidad, int stockAnterior, int stockResultante, String descripcion) {
+        Consumibles_Inventario_Historial historial = new Consumibles_Inventario_Historial();
+        historial.setConsumibleInventario(inventario);
+        historial.setFecha(OffsetDateTime.now());
+        historial.setTipoMovimiento(tipoMovimiento);
+        historial.setCantidad(cantidad);
+        historial.setStockAnterior(stockAnterior);
+        historial.setStockResultante(stockResultante);
+        historial.setDescripcionMovimiento(descripcion);
+        historial.setUsuarioId(obtenerIdUsuarioActual());
+        consumiblesInventarioHistorialRepository.save(historial);
+    }
+
+    @Transactional
+    @Override
+    public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible) {
+        Integer idConsumible = registroConsumible.getConsumible().getIdConsumible();
+        int solicitadas = (registroConsumible.getUnidadesSolicitadas() != null && registroConsumible.getUnidadesSolicitadas() > 0)
+                ? registroConsumible.getUnidadesSolicitadas()
+                : 1;
+
+        Consumibles_Inventario inventario = consumiblesInventarioRepository.findByConsumibleId_IdConsumible(idConsumible)
+                .orElseThrow(() -> new IllegalArgumentException("El consumible seleccionado no cuenta con registro en inventario."));
+
+        int stockAnterior = inventario.getStock() != null ? inventario.getStock() : 0;
+
+        if (stockAnterior < solicitadas) {
+            throw new IllegalArgumentException("No hay suficientes unidades disponibles en inventario (disponibles: " + stockAnterior + ").");
+        }
+
+        int stockResultante = stockAnterior - solicitadas;
+        inventario.setStock(stockResultante);
+        inventario.setFechaUltimoMovimiento(OffsetDateTime.now());
+        consumiblesInventarioRepository.save(inventario);
+
+        Registro_Consumible guardado = registro_ConsumibleRepository.save(registroConsumible);
+
+        registrarHistorialInventario(
+                inventario,
+                "SALIDA",
+                solicitadas,
+                stockAnterior,
+                stockResultante,
+                "Solicitud de consumible (Folio STE-CON-GTI-" + guardado.getIdRegistroConsumible() + "): " + guardado.getDescripcionRegistro()
+        );
+
+        return guardado;
+    }
+
+    @Override
+    public List<RegistroConsumibleDTO> findAllRegistroConsumibleDTO() {
+        return registro_ConsumibleRepository.findAllConsumiblesDTO();
+    }
+
+    @Override
+    public List<RegistroConsumibleDTO> findAllConsumiblesByDateDTO(LocalDate fechaInicio, LocalDate fechaFin) {
+        return registro_ConsumibleRepository.findAllConsumiblesByDateDTO(fechaInicio, fechaFin);
+    }
+
+    @Override
+    public RegistroConsumibleEditarDTO findOneRegistroConsumibleEditar(Integer idRegistroConsumible) {
+        return registro_ConsumibleRepository.findOneRegistroConsumibleEditar(idRegistroConsumible);
+    }
+
+    @Transactional
+    @Override
+    public void modificarRegistroConsumible(Integer idRegistroConsumible, RegistroConsumibleEditarDTO dto) {
+        Registro_Consumible registro = registro_ConsumibleRepository.findById(idRegistroConsumible)
+                .orElseThrow(() -> new RuntimeException("No existe el registro de consumible con ID: " + idRegistroConsumible));
+
+        Cat_Tipo_Consumibles tipoConsumible = cat_Tipo_ConsumiblesRepository.findById(dto.getIdTipoConsumible())
+                .orElseThrow(() -> new RuntimeException("No existe el tipo de consumible con ID: " + dto.getIdTipoConsumible()));
+
+        Cat_Consumibles nuevoConsumible = cat_ConsumiblesRepository.findById(dto.getIdConsumible())
+                .orElseThrow(() -> new RuntimeException("No existe el consumible con ID: " + dto.getIdConsumible()));
+
+        Cat_Areas area = cat_AreasRepository.findById(dto.getIdArea())
+                .orElseThrow(() -> new RuntimeException("No existe el área con ID: " + dto.getIdArea()));
+
+        int unidadesAnteriores = registro.getUnidadesSolicitadas() != null ? registro.getUnidadesSolicitadas() : 0;
+        int unidadesNuevas = dto.getUnidadesSolicitadas() != null ? dto.getUnidadesSolicitadas() : 1;
+        Integer idConsumibleAnterior = registro.getConsumible().getIdConsumible();
+
+        if (idConsumibleAnterior.equals(nuevoConsumible.getIdConsumible())) {
+            int diferencia = unidadesNuevas - unidadesAnteriores;
+            if (diferencia != 0) {
+                Consumibles_Inventario inv = consumiblesInventarioRepository.findByConsumibleId_IdConsumible(idConsumibleAnterior)
+                        .orElseThrow(() -> new IllegalArgumentException("El consumible no cuenta con registro en inventario."));
+                int stockAnt = inv.getStock() != null ? inv.getStock() : 0;
+                if (diferencia > 0 && stockAnt < diferencia) {
+                    throw new IllegalArgumentException("No hay suficientes unidades disponibles para aumentar la solicitud (disponibles: " + stockAnt + ").");
+                }
+                int stockRes = stockAnt - diferencia;
+                inv.setStock(stockRes);
+                inv.setFechaUltimoMovimiento(OffsetDateTime.now());
+                consumiblesInventarioRepository.save(inv);
+
+                registrarHistorialInventario(
+                        inv,
+                        diferencia > 0 ? "SALIDA" : "ENTRADA",
+                        Math.abs(diferencia),
+                        stockAnt,
+                        stockRes,
+                        "Ajuste por edición de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")"
+                );
+            }
+        } else {
+            consumiblesInventarioRepository.findByConsumibleId_IdConsumible(idConsumibleAnterior).ifPresent(invAnt -> {
+                int stockAnt = invAnt.getStock() != null ? invAnt.getStock() : 0;
+                int stockRes = stockAnt + unidadesAnteriores;
+                invAnt.setStock(stockRes);
+                invAnt.setFechaUltimoMovimiento(OffsetDateTime.now());
+                consumiblesInventarioRepository.save(invAnt);
+                registrarHistorialInventario(invAnt, "ENTRADA", unidadesAnteriores, stockAnt, stockRes,
+                        "Devolución por cambio de consumible (Folio STE-CON-GTI-" + idRegistroConsumible + ")");
+            });
+
+            Consumibles_Inventario invNuevo = consumiblesInventarioRepository.findByConsumibleId_IdConsumible(nuevoConsumible.getIdConsumible())
+                    .orElseThrow(() -> new IllegalArgumentException("El nuevo consumible seleccionado no cuenta con registro en inventario."));
+            int stockAntNuevo = invNuevo.getStock() != null ? invNuevo.getStock() : 0;
+            if (stockAntNuevo < unidadesNuevas) {
+                throw new IllegalArgumentException("No hay suficientes unidades disponibles del nuevo consumible (disponibles: " + stockAntNuevo + ").");
+            }
+            int stockResNuevo = stockAntNuevo - unidadesNuevas;
+            invNuevo.setStock(stockResNuevo);
+            invNuevo.setFechaUltimoMovimiento(OffsetDateTime.now());
+            consumiblesInventarioRepository.save(invNuevo);
+            registrarHistorialInventario(invNuevo, "SALIDA", unidadesNuevas, stockAntNuevo, stockResNuevo,
+                    "Asignación por edición de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")");
+        }
+
+        registro.setTipoConsumible(tipoConsumible);
+        registro.setConsumible(nuevoConsumible);
+        registro.setUnidadesSolicitadas(unidadesNuevas);
+        registro.setUnidad(dto.getUnidad());
+        registro.setCodigo(dto.getCodigo());
+        registro.setNumeroVale(dto.getNumeroVale());
+        registro.setDescripcionRegistro(dto.getDescripcionRegistro());
+        registro.setArea(area);
+        registro.setNumeroArea(dto.getNumeroArea());
+        registro.setFechaRegistro(dto.getFechaRegistro());
+        registro.setFechaEntrega(dto.getFechaEntrega());
+
+        registro_ConsumibleRepository.save(registro);
+    }
+
+    @Transactional
+    @Override
+    public void eliminarRegistroConsumible(Integer idRegistroConsumible) {
+        Registro_Consumible registro = registro_ConsumibleRepository.findById(idRegistroConsumible)
+                .orElseThrow(() -> new RuntimeException("No existe el registro de consumible con ID: " + idRegistroConsumible));
+
+        int unidadesDevueltas = registro.getUnidadesSolicitadas() != null ? registro.getUnidadesSolicitadas() : 0;
+        Integer idConsumible = registro.getConsumible().getIdConsumible();
+
+        if (unidadesDevueltas > 0) {
+            consumiblesInventarioRepository.findByConsumibleId_IdConsumible(idConsumible).ifPresent(inv -> {
+                int stockAnt = inv.getStock() != null ? inv.getStock() : 0;
+                int stockRes = stockAnt + unidadesDevueltas;
+                inv.setStock(stockRes);
+                inv.setFechaUltimoMovimiento(OffsetDateTime.now());
+                consumiblesInventarioRepository.save(inv);
+
+                registrarHistorialInventario(
+                        inv,
+                        "ENTRADA",
+                        unidadesDevueltas,
+                        stockAnt,
+                        stockRes,
+                        "Devolución por eliminación de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")"
+                );
+            });
+        }
+
+        registro_ConsumibleRepository.deleteById(idRegistroConsumible);
+    }
 }
