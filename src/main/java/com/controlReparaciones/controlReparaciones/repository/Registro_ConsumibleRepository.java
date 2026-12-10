@@ -16,33 +16,39 @@ public interface Registro_ConsumibleRepository extends JpaRepository<Registro_Co
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO(" +
            "r.idRegistroConsumible, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
            "c.idConsumible, c.consumibleDescripcion, c.consumibleUnidad, r.unidad, r.unidadesSolicitadas, " +
-           "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega) " +
+           "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
+           "es.idEstadoSolicitud, es.descripcionEstadoSolicitud) " +
            "FROM Registro_Consumible r " +
            "JOIN r.tipoConsumible tc " +
            "JOIN r.consumible c " +
            "JOIN r.area a " +
+           "JOIN r.estadoSolicitud es " +
            "ORDER BY r.idRegistroConsumible ASC")
     List<RegistroConsumibleDTO> findAllConsumiblesDTO();
 
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO(" +
            "r.idRegistroConsumible, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
            "c.idConsumible, c.consumibleDescripcion, c.consumibleUnidad, r.unidad, r.unidadesSolicitadas, " +
-           "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega) " +
+           "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
+           "es.idEstadoSolicitud, es.descripcionEstadoSolicitud) " +
            "FROM Registro_Consumible r " +
            "JOIN r.tipoConsumible tc " +
            "JOIN r.consumible c " +
            "JOIN r.area a " +
+           "JOIN r.estadoSolicitud es " +
            "WHERE r.fechaRegistro BETWEEN :fechaInicio AND :fechaFin " +
            "ORDER BY r.idRegistroConsumible ASC")
     List<RegistroConsumibleDTO> findAllConsumiblesByDateDTO(@Param("fechaInicio") LocalDate fechaInicio, @Param("fechaFin") LocalDate fechaFinal);
 
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleEditarDTO(" +
            "r.idRegistroConsumible, tc.idTipoConsumible, c.idConsumible, r.unidadesSolicitadas, " +
-           "r.unidad, r.codigo, r.numeroVale, r.descripcionRegistro, a.idArea, r.numeroArea, r.fechaRegistro, r.fechaEntrega) " +
+           "r.unidad, r.codigo, r.numeroVale, r.descripcionRegistro, a.idArea, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
+           "es.idEstadoSolicitud) " +
            "FROM Registro_Consumible r " +
            "JOIN r.tipoConsumible tc " +
            "JOIN r.consumible c " +
            "JOIN r.area a " +
+           "JOIN r.estadoSolicitud es " +
            "WHERE r.idRegistroConsumible = :idRegistroConsumible")
     RegistroConsumibleEditarDTO findOneRegistroConsumibleEditar(@Param("idRegistroConsumible") Integer idRegistroConsumible);
 }

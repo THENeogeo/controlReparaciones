@@ -16,11 +16,12 @@ public class RegistroConsumibleEditarDTO {
     private String numeroArea;
     private LocalDate fechaRegistro;
     private LocalDate fechaEntrega;
+    private Integer idEstadoSolicitud;
 
     public RegistroConsumibleEditarDTO() {
     }
 
-    public RegistroConsumibleEditarDTO(Integer idRegistroConsumible, Integer idTipoConsumible, Integer idConsumible, Integer unidadesSolicitadas, String unidad, String codigo, String numeroVale, String descripcionRegistro, Integer idArea, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega) {
+    public RegistroConsumibleEditarDTO(Integer idRegistroConsumible, Integer idTipoConsumible, Integer idConsumible, Integer unidadesSolicitadas, String unidad, String codigo, String numeroVale, String descripcionRegistro, Integer idArea, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud) {
         this.idRegistroConsumible = idRegistroConsumible;
         this.idTipoConsumible = idTipoConsumible;
         this.idConsumible = idConsumible;
@@ -33,6 +34,7 @@ public class RegistroConsumibleEditarDTO {
         this.numeroArea = numeroArea;
         this.fechaRegistro = fechaRegistro;
         this.fechaEntrega = fechaEntrega;
+        this.idEstadoSolicitud = idEstadoSolicitud;
     }
 
     public Integer getIdRegistroConsumible() {
@@ -129,5 +131,13 @@ public class RegistroConsumibleEditarDTO {
 
     public void setFechaEntrega(LocalDate fechaEntrega) {
         this.fechaEntrega = fechaEntrega;
+    }
+
+    public Integer getIdEstadoSolicitud() {
+        return idEstadoSolicitud;
+    }
+
+    public void setIdEstadoSolicitud(Integer idEstadoSolicitud) {
+        this.idEstadoSolicitud = idEstadoSolicitud;
     }
 }

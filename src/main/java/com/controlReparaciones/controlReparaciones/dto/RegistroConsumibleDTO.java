@@ -19,11 +19,13 @@ public class RegistroConsumibleDTO {
     private String numeroArea;
     private LocalDate fechaRegistro;
     private LocalDate fechaEntrega;
+    private Integer idEstadoSolicitud;
+    private String estadoSolicitud;
 
     public RegistroConsumibleDTO() {
     }
 
-    public RegistroConsumibleDTO(Integer idRegistroConsumible, Integer idTipoConsumible, String tipoConsumible, Integer idConsumible, String consumible, String consumibleUnidad, String unidad, Integer unidadesSolicitadas, String codigo, String numeroVale, String descripcionRegistro, String area, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega) {
+    public RegistroConsumibleDTO(Integer idRegistroConsumible, Integer idTipoConsumible, String tipoConsumible, Integer idConsumible, String consumible, String consumibleUnidad, String unidad, Integer unidadesSolicitadas, String codigo, String numeroVale, String descripcionRegistro, String area, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud, String estadoSolicitud) {
         this.idRegistroConsumible = idRegistroConsumible;
         this.idTipoConsumible = idTipoConsumible;
         this.tipoConsumible = tipoConsumible;
@@ -39,6 +41,8 @@ public class RegistroConsumibleDTO {
         this.numeroArea = numeroArea;
         this.fechaRegistro = fechaRegistro;
         this.fechaEntrega = fechaEntrega;
+        this.idEstadoSolicitud = idEstadoSolicitud;
+        this.estadoSolicitud = estadoSolicitud;
     }
 
     public Integer getIdRegistroConsumible() {
@@ -159,5 +163,21 @@ public class RegistroConsumibleDTO {
 
     public void setFechaEntrega(LocalDate fechaEntrega) {
         this.fechaEntrega = fechaEntrega;
+    }
+
+    public Integer getIdEstadoSolicitud() {
+        return idEstadoSolicitud;
+    }
+
+    public void setIdEstadoSolicitud(Integer idEstadoSolicitud) {
+        this.idEstadoSolicitud = idEstadoSolicitud;
+    }
+
+    public String getEstadoSolicitud() {
+        return estadoSolicitud;
+    }
+
+    public void setEstadoSolicitud(String estadoSolicitud) {
+        this.estadoSolicitud = estadoSolicitud;
     }
 }

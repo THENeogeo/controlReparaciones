@@ -6,6 +6,7 @@ import com.controlReparaciones.controlReparaciones.dto.RegistroReparacionDTO;
 import com.controlReparaciones.controlReparaciones.dto.RegistroReparacionEditarDTO;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Areas;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Consumibles;
+import com.controlReparaciones.controlReparaciones.entity.Cat_Estado_Solicitud;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Marcas;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Modelos;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Refacciones;
@@ -19,6 +20,7 @@ import com.controlReparaciones.controlReparaciones.entity.Registro_Reparacion;
 import com.controlReparaciones.controlReparaciones.entity.Usuario;
 import com.controlReparaciones.controlReparaciones.repository.Cat_AreasRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_ConsumiblesRepository;
+import com.controlReparaciones.controlReparaciones.repository.Cat_Estado_SolicitudRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_MarcasRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_ModelosRepository;
 import com.controlReparaciones.controlReparaciones.repository.Cat_RefaccionesRepository;
@@ -77,6 +79,9 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
 
     @Autowired
     private Cat_ConsumiblesRepository cat_ConsumiblesRepository;
+
+    @Autowired
+    private Cat_Estado_SolicitudRepository cat_Estado_SolicitudRepository;
 
     @Autowired
     private ConsumiblesInventarioRepository consumiblesInventarioRepository;
@@ -228,6 +233,18 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
             throw new IllegalArgumentException("No hay suficientes unidades disponibles en inventario (disponibles: " + stockAnterior + ").");
         }
 
+        // Por defecto toda nueva solicitud se guarda como Pendiente (ID 2) y sin fecha de entrega
+        int idEstado = (registroConsumible.getEstadoSolicitud() != null && registroConsumible.getEstadoSolicitud().getIdEstadoSolicitud() != null)
+                ? registroConsumible.getEstadoSolicitud().getIdEstadoSolicitud()
+                : 2;
+        Cat_Estado_Solicitud estadoSolicitud = cat_Estado_SolicitudRepository.findById(idEstado)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el estado de solicitud con ID: " + idEstado));
+        registroConsumible.setEstadoSolicitud(estadoSolicitud);
+
+        if (idEstado == 2) {
+            registroConsumible.setFechaEntrega(null);
+        }
+
         int stockResultante = stockAnterior - solicitadas;
         inventario.setStock(stockResultante);
         inventario.setFechaUltimoMovimiento(OffsetDateTime.now());
@@ -276,6 +293,18 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
 
         Cat_Areas area = cat_AreasRepository.findById(dto.getIdArea())
                 .orElseThrow(() -> new RuntimeException("No existe el área con ID: " + dto.getIdArea()));
+
+        int estadoActualId = (registro.getEstadoSolicitud() != null && registro.getEstadoSolicitud().getIdEstadoSolicitud() != null)
+                ? registro.getEstadoSolicitud().getIdEstadoSolicitud()
+                : 2;
+        int idEstadoNuevo = dto.getIdEstadoSolicitud() != null ? dto.getIdEstadoSolicitud() : estadoActualId;
+
+        if (estadoActualId == 1 && idEstadoNuevo != 1) {
+            throw new IllegalArgumentException("Una solicitud que ya está en estado Atendido no puede cambiarse a otro estado.");
+        }
+
+        Cat_Estado_Solicitud estadoSolicitud = cat_Estado_SolicitudRepository.findById(idEstadoNuevo)
+                .orElseThrow(() -> new RuntimeException("No existe el estado de solicitud con ID: " + idEstadoNuevo));
 
         int unidadesAnteriores = registro.getUnidadesSolicitadas() != null ? registro.getUnidadesSolicitadas() : 0;
         int unidadesNuevas = dto.getUnidadesSolicitadas() != null ? dto.getUnidadesSolicitadas() : 1;
@@ -339,7 +368,13 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         registro.setArea(area);
         registro.setNumeroArea(dto.getNumeroArea());
         registro.setFechaRegistro(dto.getFechaRegistro());
-        registro.setFechaEntrega(dto.getFechaEntrega());
+        registro.setEstadoSolicitud(estadoSolicitud);
+
+        if (idEstadoNuevo == 1) {
+            registro.setFechaEntrega(dto.getFechaEntrega() != null ? dto.getFechaEntrega() : LocalDate.now());
+        } else {
+            registro.setFechaEntrega(null);
+        }
 
         registro_ConsumibleRepository.save(registro);
     }

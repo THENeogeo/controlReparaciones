@@ -58,6 +58,10 @@ public class Registro_Consumible implements Serializable {
     @Column(name = "fecha_entrega")
     private LocalDate fechaEntrega;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "estado_solicitud_id", nullable = false)
+    private Cat_Estado_Solicitud estadoSolicitud;
+
     public Registro_Consumible() {
     }
 
@@ -157,6 +161,14 @@ public class Registro_Consumible implements Serializable {
         this.fechaEntrega = fechaEntrega;
     }
 
+    public Cat_Estado_Solicitud getEstadoSolicitud() {
+        return estadoSolicitud;
+    }
+
+    public void setEstadoSolicitud(Cat_Estado_Solicitud estadoSolicitud) {
+        this.estadoSolicitud = estadoSolicitud;
+    }
+
     @PrePersist
     protected void onCreate() {
         if (this.fechaRegistro == null) {
@@ -164,6 +176,9 @@ public class Registro_Consumible implements Serializable {
         }
         if (this.unidadesSolicitadas == null) {
             this.unidadesSolicitadas = 1;
+        }
+        if (this.estadoSolicitud == null) {
+            this.estadoSolicitud = new Cat_Estado_Solicitud(2, "Pendiente");
         }
     }
 }

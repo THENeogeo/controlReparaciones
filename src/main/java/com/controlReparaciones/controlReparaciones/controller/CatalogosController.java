@@ -8,18 +8,21 @@ import com.controlReparaciones.controlReparaciones.dto.PersonalDTO;
 import com.controlReparaciones.controlReparaciones.dto.RegistroMovimientoConsumiblePeticionDTO;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Areas;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Consumibles;
+import com.controlReparaciones.controlReparaciones.entity.Cat_Estado_Solicitud;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Marcas;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Modelos;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Refacciones;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Consumibles;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Equipos;
 import com.controlReparaciones.controlReparaciones.entity.Cat_Tipo_Refaccion;
+import com.controlReparaciones.controlReparaciones.repository.Cat_Estado_SolicitudRepository;
 import com.controlReparaciones.controlReparaciones.service.CatalogosService;
 import com.controlReparaciones.controlReparaciones.service.ConsumiblesInventarioService;
 import controlReparaciones.controlReparaciones.exception.OutputEntity;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +51,24 @@ public class CatalogosController {
     private ConsumiblesInventarioService consumiblesInventarioService;
 
     @Autowired
+    private Cat_Estado_SolicitudRepository cat_Estado_SolicitudRepository;
+
+    @Autowired
     private RestTemplate restTemplate;
+
+    // Obtener todos los estados de solicitud (1 = Atendido, 2 = Pendiente)
+    @GetMapping(value = "/estados-solicitud/listarEstadosSolicitud")
+    public ResponseEntity<List<Cat_Estado_Solicitud>> listarEstadosSolicitud() {
+        try {
+            List<Cat_Estado_Solicitud> result = cat_Estado_SolicitudRepository.findAll(Sort.by(Sort.Direction.ASC, "idEstadoSolicitud"));
+            if (result.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            }
+            return new ResponseEntity<>(result, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
     // Obtener todas las areas listadas
     @GetMapping(value = "/areas/listarAreas")
