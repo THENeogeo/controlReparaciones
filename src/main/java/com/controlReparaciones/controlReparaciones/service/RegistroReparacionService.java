@@ -33,8 +33,9 @@ public interface RegistroReparacionService {
 
     public void eliminarRegistroReparacion(Integer idReparacion);
 
-    // Métodos para Registro de Consumibles
     public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible);
+
+    public List<Registro_Consumible> saveRegistrosConsumibleMultiples(List<Registro_Consumible> registros);
 
     public List<RegistroConsumibleDTO> findAllRegistroConsumibleDTO();
 

@@ -13,8 +13,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface Registro_ConsumibleRepository extends JpaRepository<Registro_Consumible, Integer> {
 
+    @Query(value = "SELECT nextval('public.seq_solicitud_consumible')", nativeQuery = true)
+    Integer obtenerSiguienteIdSolicitud();
+
+    List<Registro_Consumible> findByIdSolicitud(Integer idSolicitud);
+
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO(" +
-           "r.idRegistroConsumible, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
+           "r.idRegistroConsumible, r.idSolicitud, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
            "c.idConsumible, c.consumibleDescripcion, c.consumibleUnidad, r.unidad, r.unidadesSolicitadas, " +
            "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
            "es.idEstadoSolicitud, es.descripcionEstadoSolicitud) " +
@@ -23,11 +28,11 @@ public interface Registro_ConsumibleRepository extends JpaRepository<Registro_Co
            "JOIN r.consumible c " +
            "JOIN r.area a " +
            "JOIN r.estadoSolicitud es " +
-           "ORDER BY r.idRegistroConsumible ASC")
+           "ORDER BY r.idSolicitud ASC, r.idRegistroConsumible ASC")
     List<RegistroConsumibleDTO> findAllConsumiblesDTO();
 
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO(" +
-           "r.idRegistroConsumible, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
+           "r.idRegistroConsumible, r.idSolicitud, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
            "c.idConsumible, c.consumibleDescripcion, c.consumibleUnidad, r.unidad, r.unidadesSolicitadas, " +
            "r.codigo, r.numeroVale, r.descripcionRegistro, a.descripcion, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
            "es.idEstadoSolicitud, es.descripcionEstadoSolicitud) " +
@@ -37,11 +42,11 @@ public interface Registro_ConsumibleRepository extends JpaRepository<Registro_Co
            "JOIN r.area a " +
            "JOIN r.estadoSolicitud es " +
            "WHERE r.fechaRegistro BETWEEN :fechaInicio AND :fechaFin " +
-           "ORDER BY r.idRegistroConsumible ASC")
+           "ORDER BY r.idSolicitud ASC, r.idRegistroConsumible ASC")
     List<RegistroConsumibleDTO> findAllConsumiblesByDateDTO(@Param("fechaInicio") LocalDate fechaInicio, @Param("fechaFin") LocalDate fechaFinal);
 
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleEditarDTO(" +
-           "r.idRegistroConsumible, tc.idTipoConsumible, c.idConsumible, r.unidadesSolicitadas, " +
+           "r.idRegistroConsumible, r.idSolicitud, tc.idTipoConsumible, c.idConsumible, r.unidadesSolicitadas, " +
            "r.unidad, r.codigo, r.numeroVale, r.descripcionRegistro, a.idArea, r.numeroArea, r.fechaRegistro, r.fechaEntrega, " +
            "es.idEstadoSolicitud) " +
            "FROM Registro_Consumible r " +

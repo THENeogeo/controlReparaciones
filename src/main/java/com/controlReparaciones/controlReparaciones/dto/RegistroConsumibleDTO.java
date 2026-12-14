@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public class RegistroConsumibleDTO {
 
     private Integer idRegistroConsumible;
+    private Integer idSolicitud;
     private Integer idTipoConsumible;
     private String tipoConsumible;
     private Integer idConsumible;
@@ -26,7 +27,12 @@ public class RegistroConsumibleDTO {
     }
 
     public RegistroConsumibleDTO(Integer idRegistroConsumible, Integer idTipoConsumible, String tipoConsumible, Integer idConsumible, String consumible, String consumibleUnidad, String unidad, Integer unidadesSolicitadas, String codigo, String numeroVale, String descripcionRegistro, String area, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud, String estadoSolicitud) {
+        this(idRegistroConsumible, idRegistroConsumible, idTipoConsumible, tipoConsumible, idConsumible, consumible, consumibleUnidad, unidad, unidadesSolicitadas, codigo, numeroVale, descripcionRegistro, area, numeroArea, fechaRegistro, fechaEntrega, idEstadoSolicitud, estadoSolicitud);
+    }
+
+    public RegistroConsumibleDTO(Integer idRegistroConsumible, Integer idSolicitud, Integer idTipoConsumible, String tipoConsumible, Integer idConsumible, String consumible, String consumibleUnidad, String unidad, Integer unidadesSolicitadas, String codigo, String numeroVale, String descripcionRegistro, String area, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud, String estadoSolicitud) {
         this.idRegistroConsumible = idRegistroConsumible;
+        this.idSolicitud = idSolicitud;
         this.idTipoConsumible = idTipoConsumible;
         this.tipoConsumible = tipoConsumible;
         this.idConsumible = idConsumible;
@@ -51,6 +57,14 @@ public class RegistroConsumibleDTO {
 
     public void setIdRegistroConsumible(Integer idRegistroConsumible) {
         this.idRegistroConsumible = idRegistroConsumible;
+    }
+
+    public Integer getIdSolicitud() {
+        return idSolicitud;
+    }
+
+    public void setIdSolicitud(Integer idSolicitud) {
+        this.idSolicitud = idSolicitud;
     }
 
     public Integer getIdTipoConsumible() {

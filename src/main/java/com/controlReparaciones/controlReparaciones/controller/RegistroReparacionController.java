@@ -118,7 +118,7 @@ public class RegistroReparacionController {
         }
     }
 
-    @DeleteMapping("eliminarRegistroReparacion/{idReparacion}")
+    @DeleteMapping("/eliminarRegistroReparacion/{idReparacion}")
     public ResponseEntity<?> eliminarRegistroReparacion(@PathVariable Integer idReparacion) {
         try {
             registroReparacionService.eliminarRegistroReparacion(idReparacion);
@@ -128,13 +128,26 @@ public class RegistroReparacionController {
         }
     }
 
-    // --- ENDPOINTS PARA REGISTRO DE CONSUMIBLES ---
+    // --- ENDPOINTS DE CONSUMIBLES ---
 
     @PostMapping("/guardarRegistroConsumible")
     public ResponseEntity<?> saveRegistroConsumible(@RequestBody Registro_Consumible registroConsumible) {
         try {
-            Registro_Consumible nuevoRegistro = registroReparacionService.saveRegistroConsumible(registroConsumible);
-            return new ResponseEntity<>(nuevoRegistro, HttpStatus.CREATED);
+            Registro_Consumible guardado = registroReparacionService.saveRegistroConsumible(registroConsumible);
+            return new ResponseEntity<>(guardado, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/guardarRegistrosConsumibleMultiples")
+    public ResponseEntity<?> saveRegistrosConsumibleMultiples(@RequestBody List<Registro_Consumible> registros) {
+        try {
+            List<Registro_Consumible> guardados = registroReparacionService.saveRegistrosConsumibleMultiples(registros);
+            return new ResponseEntity<>(guardados, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         } catch (Exception e) {
@@ -166,7 +179,6 @@ public class RegistroReparacionController {
             }
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (Exception e) {
-            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -180,7 +192,6 @@ public class RegistroReparacionController {
             }
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (Exception e) {
-            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -202,9 +213,8 @@ public class RegistroReparacionController {
     public ResponseEntity<?> eliminarRegistroConsumible(@PathVariable Integer idRegistroConsumible) {
         try {
             registroReparacionService.eliminarRegistroConsumible(idRegistroConsumible);
-            return ResponseEntity.ok().body("Registro eliminado correctamente.");
+            return ResponseEntity.ok().body("Registro de consumible eliminado correctamente.");
         } catch (Exception e) {
-            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

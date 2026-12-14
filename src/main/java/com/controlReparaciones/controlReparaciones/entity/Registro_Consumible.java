@@ -22,6 +22,9 @@ public class Registro_Consumible implements Serializable {
     @Column(name = "id_registro_consumible")
     private Integer idRegistroConsumible;
 
+    @Column(name = "id_solicitud", nullable = false)
+    private Integer idSolicitud;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "tipo_consumible_id", nullable = false)
     private Cat_Tipo_Consumibles tipoConsumible;
@@ -71,6 +74,14 @@ public class Registro_Consumible implements Serializable {
 
     public void setIdRegistroConsumible(Integer idRegistroConsumible) {
         this.idRegistroConsumible = idRegistroConsumible;
+    }
+
+    public Integer getIdSolicitud() {
+        return idSolicitud;
+    }
+
+    public void setIdSolicitud(Integer idSolicitud) {
+        this.idSolicitud = idSolicitud;
     }
 
     public Cat_Tipo_Consumibles getTipoConsumible() {

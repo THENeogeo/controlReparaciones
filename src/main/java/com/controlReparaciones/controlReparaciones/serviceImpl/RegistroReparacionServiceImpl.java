@@ -35,6 +35,7 @@ import com.controlReparaciones.controlReparaciones.repository.UsuarioRepository;
 import com.controlReparaciones.controlReparaciones.service.RegistroReparacionService;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -216,9 +217,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         consumiblesInventarioHistorialRepository.save(historial);
     }
 
-    @Transactional
-    @Override
-    public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible) {
+    private Registro_Consumible guardarItemConsumibleConIdSolicitud(Registro_Consumible registroConsumible, Integer idSolicitudGrupo) {
         Integer idConsumible = registroConsumible.getConsumible().getIdConsumible();
         int solicitadas = (registroConsumible.getUnidadesSolicitadas() != null && registroConsumible.getUnidadesSolicitadas() > 0)
                 ? registroConsumible.getUnidadesSolicitadas()
@@ -230,15 +229,17 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         int stockAnterior = inventario.getStock() != null ? inventario.getStock() : 0;
 
         if (stockAnterior < solicitadas) {
-            throw new IllegalArgumentException("No hay suficientes unidades disponibles en inventario (disponibles: " + stockAnterior + ").");
+            String nombreCons = inventario.getConsumibleId() != null ? inventario.getConsumibleId().getConsumibleDescripcion() : "seleccionado";
+            throw new IllegalArgumentException("No hay suficientes unidades disponibles para \"" + nombreCons + "\" (disponibles: " + stockAnterior + ").");
         }
 
-        // Por defecto toda nueva solicitud se guarda como Pendiente (ID 2) y sin fecha de entrega
         int idEstado = (registroConsumible.getEstadoSolicitud() != null && registroConsumible.getEstadoSolicitud().getIdEstadoSolicitud() != null)
                 ? registroConsumible.getEstadoSolicitud().getIdEstadoSolicitud()
                 : 2;
         Cat_Estado_Solicitud estadoSolicitud = cat_Estado_SolicitudRepository.findById(idEstado)
                 .orElseThrow(() -> new IllegalArgumentException("No existe el estado de solicitud con ID: " + idEstado));
+
+        registroConsumible.setIdSolicitud(idSolicitudGrupo);
         registroConsumible.setEstadoSolicitud(estadoSolicitud);
 
         if (idEstado == 2) {
@@ -258,10 +259,37 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
                 solicitadas,
                 stockAnterior,
                 stockResultante,
-                "Solicitud de consumible (Folio STE-CON-GTI-" + guardado.getIdRegistroConsumible() + "): " + guardado.getDescripcionRegistro()
+                "Solicitud de consumible (Folio STE-CON-GTI-" + idSolicitudGrupo + "): " + guardado.getDescripcionRegistro()
         );
 
         return guardado;
+    }
+
+    @Transactional
+    @Override
+    public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible) {
+        Integer idSolicitudGrupo = registroConsumible.getIdSolicitud() != null
+                ? registroConsumible.getIdSolicitud()
+                : registro_ConsumibleRepository.obtenerSiguienteIdSolicitud();
+        return guardarItemConsumibleConIdSolicitud(registroConsumible, idSolicitudGrupo);
+    }
+
+    @Transactional
+    @Override
+    public List<Registro_Consumible> saveRegistrosConsumibleMultiples(List<Registro_Consumible> registros) {
+        if (registros == null || registros.isEmpty()) {
+            throw new IllegalArgumentException("Debes incluir al menos un consumible en la solicitud.");
+        }
+
+        // Todos los artículos de esta solicitud comparten exactamente el mismo id_solicitud
+        Integer idSolicitudGrupo = registro_ConsumibleRepository.obtenerSiguienteIdSolicitud();
+        List<Registro_Consumible> guardados = new ArrayList<>();
+
+        for (Registro_Consumible item : registros) {
+            guardados.add(guardarItemConsumibleConIdSolicitud(item, idSolicitudGrupo));
+        }
+
+        return guardados;
     }
 
     @Override
@@ -309,6 +337,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         int unidadesAnteriores = registro.getUnidadesSolicitadas() != null ? registro.getUnidadesSolicitadas() : 0;
         int unidadesNuevas = dto.getUnidadesSolicitadas() != null ? dto.getUnidadesSolicitadas() : 1;
         Integer idConsumibleAnterior = registro.getConsumible().getIdConsumible();
+        Integer folioMostrar = registro.getIdSolicitud() != null ? registro.getIdSolicitud() : idRegistroConsumible;
 
         if (idConsumibleAnterior.equals(nuevoConsumible.getIdConsumible())) {
             int diferencia = unidadesNuevas - unidadesAnteriores;
@@ -330,7 +359,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
                         Math.abs(diferencia),
                         stockAnt,
                         stockRes,
-                        "Ajuste por edición de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")"
+                        "Ajuste por edición de registro (Folio STE-CON-GTI-" + folioMostrar + ")"
                 );
             }
         } else {
@@ -341,7 +370,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
                 invAnt.setFechaUltimoMovimiento(OffsetDateTime.now());
                 consumiblesInventarioRepository.save(invAnt);
                 registrarHistorialInventario(invAnt, "ENTRADA", unidadesAnteriores, stockAnt, stockRes,
-                        "Devolución por cambio de consumible (Folio STE-CON-GTI-" + idRegistroConsumible + ")");
+                        "Devolución por cambio de consumible (Folio STE-CON-GTI-" + folioMostrar + ")");
             });
 
             Consumibles_Inventario invNuevo = consumiblesInventarioRepository.findByConsumibleId_IdConsumible(nuevoConsumible.getIdConsumible())
@@ -355,8 +384,12 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
             invNuevo.setFechaUltimoMovimiento(OffsetDateTime.now());
             consumiblesInventarioRepository.save(invNuevo);
             registrarHistorialInventario(invNuevo, "SALIDA", unidadesNuevas, stockAntNuevo, stockResNuevo,
-                    "Asignación por edición de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")");
+                    "Asignación por edición de registro (Folio STE-CON-GTI-" + folioMostrar + ")");
         }
+
+        LocalDate fechaEntregaFinal = (idEstadoNuevo == 1)
+                ? (dto.getFechaEntrega() != null ? dto.getFechaEntrega() : LocalDate.now())
+                : null;
 
         registro.setTipoConsumible(tipoConsumible);
         registro.setConsumible(nuevoConsumible);
@@ -369,14 +402,22 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         registro.setNumeroArea(dto.getNumeroArea());
         registro.setFechaRegistro(dto.getFechaRegistro());
         registro.setEstadoSolicitud(estadoSolicitud);
-
-        if (idEstadoNuevo == 1) {
-            registro.setFechaEntrega(dto.getFechaEntrega() != null ? dto.getFechaEntrega() : LocalDate.now());
-        } else {
-            registro.setFechaEntrega(null);
-        }
+        registro.setFechaEntrega(fechaEntregaFinal);
 
         registro_ConsumibleRepository.save(registro);
+
+        // Si se confirma atención (Atendido) y hay más artículos bajo el mismo id_solicitud, actualizar todos juntos
+        if (estadoActualId != 1 && idEstadoNuevo == 1 && registro.getIdSolicitud() != null) {
+            List<Registro_Consumible> hermanos = registro_ConsumibleRepository.findByIdSolicitud(registro.getIdSolicitud());
+            for (Registro_Consumible hermano : hermanos) {
+                if (!hermano.getIdRegistroConsumible().equals(registro.getIdRegistroConsumible())) {
+                    hermano.setEstadoSolicitud(estadoSolicitud);
+                    hermano.setFechaEntrega(fechaEntregaFinal);
+                    hermano.setNumeroVale(dto.getNumeroVale());
+                    registro_ConsumibleRepository.save(hermano);
+                }
+            }
+        }
     }
 
     @Transactional
@@ -387,6 +428,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
 
         int unidadesDevueltas = registro.getUnidadesSolicitadas() != null ? registro.getUnidadesSolicitadas() : 0;
         Integer idConsumible = registro.getConsumible().getIdConsumible();
+        Integer folioMostrar = registro.getIdSolicitud() != null ? registro.getIdSolicitud() : idRegistroConsumible;
 
         if (unidadesDevueltas > 0) {
             consumiblesInventarioRepository.findByConsumibleId_IdConsumible(idConsumible).ifPresent(inv -> {
@@ -402,7 +444,7 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
                         unidadesDevueltas,
                         stockAnt,
                         stockRes,
-                        "Devolución por eliminación de registro (Folio STE-CON-GTI-" + idRegistroConsumible + ")"
+                        "Devolución por eliminación de registro (Folio STE-CON-GTI-" + folioMostrar + ")"
                 );
             });
         }

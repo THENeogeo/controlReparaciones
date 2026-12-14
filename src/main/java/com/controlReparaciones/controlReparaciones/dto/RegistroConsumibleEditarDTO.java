@@ -5,6 +5,7 @@ import java.time.LocalDate;
 public class RegistroConsumibleEditarDTO {
 
     private Integer idRegistroConsumible;
+    private Integer idSolicitud;
     private Integer idTipoConsumible;
     private Integer idConsumible;
     private Integer unidadesSolicitadas;
@@ -22,7 +23,12 @@ public class RegistroConsumibleEditarDTO {
     }
 
     public RegistroConsumibleEditarDTO(Integer idRegistroConsumible, Integer idTipoConsumible, Integer idConsumible, Integer unidadesSolicitadas, String unidad, String codigo, String numeroVale, String descripcionRegistro, Integer idArea, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud) {
+        this(idRegistroConsumible, idRegistroConsumible, idTipoConsumible, idConsumible, unidadesSolicitadas, unidad, codigo, numeroVale, descripcionRegistro, idArea, numeroArea, fechaRegistro, fechaEntrega, idEstadoSolicitud);
+    }
+
+    public RegistroConsumibleEditarDTO(Integer idRegistroConsumible, Integer idSolicitud, Integer idTipoConsumible, Integer idConsumible, Integer unidadesSolicitadas, String unidad, String codigo, String numeroVale, String descripcionRegistro, Integer idArea, String numeroArea, LocalDate fechaRegistro, LocalDate fechaEntrega, Integer idEstadoSolicitud) {
         this.idRegistroConsumible = idRegistroConsumible;
+        this.idSolicitud = idSolicitud;
         this.idTipoConsumible = idTipoConsumible;
         this.idConsumible = idConsumible;
         this.unidadesSolicitadas = unidadesSolicitadas;
@@ -43,6 +49,14 @@ public class RegistroConsumibleEditarDTO {
 
     public void setIdRegistroConsumible(Integer idRegistroConsumible) {
         this.idRegistroConsumible = idRegistroConsumible;
+    }
+
+    public Integer getIdSolicitud() {
+        return idSolicitud;
+    }
+
+    public void setIdSolicitud(Integer idSolicitud) {
+        this.idSolicitud = idSolicitud;
     }
 
     public Integer getIdTipoConsumible() {
