@@ -54,6 +54,9 @@ public class WebSecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
     
+    @Autowired
+    private IntranetApiKeyFilter intranetApiKeyFilter;
+    
     // AuthenticationManager
     @Bean // El objeto que regrese este método se va a guardar en el contenedor de Spring | Spring podrá inyectarlo después con @Autowired. | Se está registrando el AuthenticationManager como un componente disponible en toda tu app.
     public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration config) throws Exception { // throws Execption | Este método podría fallar, y si pasa algo, no lo manejo aquí
@@ -103,6 +106,17 @@ public class WebSecurityConfig {
 
         // Filtro JWT
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        
+        // Configuración Intranet ----------------------------------->
+        // Registrar provider
+        http.authenticationProvider(authenticationProvider());
+
+        // 1. Primero valida si viene de la intranet con X-Api-Key
+        http.addFilterBefore(intranetApiKeyFilter, UsernamePasswordAuthenticationFilter.class);
+
+        // 2. Después valida JWT normal (si no viene token, simplemente sigue la cadena)
+        http.addFilterAfter(jwtAuthenticationFilter, IntranetApiKeyFilter.class);
+        // Configuración Intranet ----------------------------------->
 
         return http.build();
     }
