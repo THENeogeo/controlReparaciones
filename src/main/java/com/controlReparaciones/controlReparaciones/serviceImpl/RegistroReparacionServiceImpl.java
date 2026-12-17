@@ -36,8 +36,12 @@ import com.controlReparaciones.controlReparaciones.service.RegistroReparacionSer
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -50,6 +54,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class RegistroReparacionServiceImpl implements RegistroReparacionService {
+
+    private static final int LIMITE_SOLICITUDES_ANUAL = 3;
 
     @Autowired
     private Registro_ReparacionRepository registro_ReparacionRepository;
@@ -191,6 +197,56 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
         registro_ReparacionRepository.deleteById(idReparacion);
     }
 
+    // --- LÍMITE ANUAL DE SOLICITUDES DE CONSUMIBLES POR ÁREA ---
+
+    @Override
+    public Map<String, Object> obtenerSolicitudesDisponiblesPorArea(Integer idArea, Integer anio) {
+        if (idArea == null) {
+            throw new IllegalArgumentException("El ID del área es obligatorio.");
+        }
+
+        Cat_Areas area = cat_AreasRepository.findById(idArea)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el área con ID: " + idArea));
+
+        int anioConsulta = (anio != null) ? anio : LocalDate.now().getYear();
+        LocalDate inicioAnio = LocalDate.of(anioConsulta, 1, 1);
+        LocalDate finAnio = LocalDate.of(anioConsulta, 12, 31);
+
+        long realizadas = registro_ConsumibleRepository
+                .countSolicitudesDistintasByAreaAndRangoFechas(area.getIdArea(), inicioAnio, finAnio);
+        int restantes = (int) Math.max(0, LIMITE_SOLICITUDES_ANUAL - realizadas);
+
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+        respuesta.put("idArea", area.getIdArea());
+        respuesta.put("anio", anioConsulta);
+        respuesta.put("limiteAnual", LIMITE_SOLICITUDES_ANUAL);
+        respuesta.put("solicitudesRealizadas", (int) realizadas);
+        respuesta.put("solicitudesRestantes", restantes);
+        respuesta.put("esUltimaSolicitud", restantes == 1);
+        respuesta.put("limiteAlcanzado", restantes == 0);
+        return respuesta;
+    }
+
+    private void validarLimiteSolicitudesPorArea(Integer idArea, LocalDate fechaRegistro) {
+        if (idArea == null) {
+            throw new IllegalArgumentException("Debes seleccionar un área válida para registrar la solicitud.");
+        }
+
+        int anioConsulta = (fechaRegistro != null) ? fechaRegistro.getYear() : LocalDate.now().getYear();
+        LocalDate inicioAnio = LocalDate.of(anioConsulta, 1, 1);
+        LocalDate finAnio = LocalDate.of(anioConsulta, 12, 31);
+
+        long realizadas = registro_ConsumibleRepository
+                .countSolicitudesDistintasByAreaAndRangoFechas(idArea, inicioAnio, finAnio);
+
+        if (realizadas >= LIMITE_SOLICITUDES_ANUAL) {
+            throw new IllegalArgumentException(
+                    "El área seleccionada ya alcanzó el límite de " + LIMITE_SOLICITUDES_ANUAL
+                    + " solicitudes permitidas para el año " + anioConsulta + "."
+            );
+        }
+    }
+
     // --- MÉTODOS PARA REGISTRO DE CONSUMIBLES CON DESCUENTO DE INVENTARIO ---
 
     private Integer obtenerIdUsuarioActual() {
@@ -268,6 +324,9 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
     @Transactional
     @Override
     public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible) {
+        Integer idArea = (registroConsumible.getArea() != null) ? registroConsumible.getArea().getIdArea() : null;
+        validarLimiteSolicitudesPorArea(idArea, registroConsumible.getFechaRegistro());
+
         Integer idSolicitudGrupo = registroConsumible.getIdSolicitud() != null
                 ? registroConsumible.getIdSolicitud()
                 : registro_ConsumibleRepository.obtenerSiguienteIdSolicitud();
@@ -279,6 +338,18 @@ public class RegistroReparacionServiceImpl implements RegistroReparacionService 
     public List<Registro_Consumible> saveRegistrosConsumibleMultiples(List<Registro_Consumible> registros) {
         if (registros == null || registros.isEmpty()) {
             throw new IllegalArgumentException("Debes incluir al menos un consumible en la solicitud.");
+        }
+
+        // Validar límite anual una sola vez por par (área, año) antes de guardar los artículos
+        Set<String> validados = new HashSet<>();
+        for (Registro_Consumible item : registros) {
+            Integer idArea = (item.getArea() != null) ? item.getArea().getIdArea() : null;
+            LocalDate fecha = item.getFechaRegistro();
+            int anio = (fecha != null) ? fecha.getYear() : LocalDate.now().getYear();
+            String clave = idArea + "-" + anio;
+            if (validados.add(clave)) {
+                validarLimiteSolicitudesPorArea(idArea, fecha);
+            }
         }
 
         // Todos los artículos de esta solicitud comparten exactamente el mismo id_solicitud

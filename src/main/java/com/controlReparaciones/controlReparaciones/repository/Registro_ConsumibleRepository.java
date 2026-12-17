@@ -18,6 +18,14 @@ public interface Registro_ConsumibleRepository extends JpaRepository<Registro_Co
 
     List<Registro_Consumible> findByIdSolicitud(Integer idSolicitud);
 
+    @Query("SELECT COUNT(DISTINCT r.idSolicitud) FROM Registro_Consumible r " +
+           "WHERE r.area.idArea = :idArea " +
+           "AND r.fechaRegistro BETWEEN :inicioAnio AND :finAnio")
+    long countSolicitudesDistintasByAreaAndRangoFechas(
+            @Param("idArea") Integer idArea,
+            @Param("inicioAnio") LocalDate inicioAnio,
+            @Param("finAnio") LocalDate finAnio);
+
     @Query("SELECT new com.controlReparaciones.controlReparaciones.dto.RegistroConsumibleDTO(" +
            "r.idRegistroConsumible, r.idSolicitud, tc.idTipoConsumible, tc.tipoConsumibleDescripcion, " +
            "c.idConsumible, c.consumibleDescripcion, c.consumibleUnidad, r.unidad, r.unidadesSolicitadas, " +
