@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.controlReparaciones.controlReparaciones.entity;
 
 import jakarta.persistence.Column;
@@ -18,15 +14,19 @@ import java.io.Serializable;
  */
 @Entity
 @Table(name = "catalogo_areas")
-public class Cat_Areas implements Serializable{
-    
+public class Cat_Areas implements Serializable {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_area")
     private Integer idArea;
-    
+
     @Column(name = "area_descripcion", nullable = false)
     private String descripcion;
-    
+
+    @Column(name = "area_numero")
+    private String areaNumero;
+
     private Integer estatus = 1;
 
     public Cat_Areas() {
@@ -35,6 +35,12 @@ public class Cat_Areas implements Serializable{
     public Cat_Areas(Integer idArea, String descripcion) {
         this.idArea = idArea;
         this.descripcion = descripcion;
+    }
+
+    public Cat_Areas(Integer idArea, String descripcion, String areaNumero) {
+        this.idArea = idArea;
+        this.descripcion = descripcion;
+        this.areaNumero = areaNumero;
     }
 
     public Integer getIdArea() {
@@ -53,6 +59,14 @@ public class Cat_Areas implements Serializable{
         this.descripcion = descripcion;
     }
 
+    public String getAreaNumero() {
+        return areaNumero;
+    }
+
+    public void setAreaNumero(String areaNumero) {
+        this.areaNumero = areaNumero;
+    }
+
     public Integer getEstatus() {
         return estatus;
     }
@@ -60,7 +74,4 @@ public class Cat_Areas implements Serializable{
     public void setEstatus(Integer estatus) {
         this.estatus = estatus;
     }
-    
-    
-    
 }

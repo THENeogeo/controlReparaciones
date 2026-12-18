@@ -8,6 +8,7 @@ import com.controlReparaciones.controlReparaciones.entity.Registro_Consumible;
 import com.controlReparaciones.controlReparaciones.entity.Registro_Reparacion;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -32,6 +33,8 @@ public interface RegistroReparacionService {
     public List<RegistroReparacionDTO> findAllReparacionesByDateDTO(LocalDate fechaInicio, LocalDate fechaFin);
 
     public void eliminarRegistroReparacion(Integer idReparacion);
+
+    public Map<String, Object> obtenerSolicitudesDisponiblesPorArea(Integer idArea, Integer anio);
 
     public Registro_Consumible saveRegistroConsumible(Registro_Consumible registroConsumible);
 

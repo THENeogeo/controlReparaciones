@@ -9,6 +9,7 @@ import com.controlReparaciones.controlReparaciones.entity.Registro_Reparacion;
 import com.controlReparaciones.controlReparaciones.service.RegistroReparacionService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -129,6 +130,21 @@ public class RegistroReparacionController {
     }
 
     // --- ENDPOINTS DE CONSUMIBLES ---
+
+    @GetMapping("/solicitudesDisponiblesPorArea/{idArea}")
+    public ResponseEntity<?> obtenerSolicitudesDisponiblesPorArea(
+            @PathVariable Integer idArea,
+            @RequestParam(required = false) Integer anio) {
+        try {
+            Map<String, Object> result = registroReparacionService.obtenerSolicitudesDisponiblesPorArea(idArea, anio);
+            return new ResponseEntity<>(result, HttpStatus.OK);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
     @PostMapping("/guardarRegistroConsumible")
     public ResponseEntity<?> saveRegistroConsumible(@RequestBody Registro_Consumible registroConsumible) {
